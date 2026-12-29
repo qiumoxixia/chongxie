@@ -1,0 +1,51 @@
+# 淘宝净化 QX 完整版
+# 来源: RuCu6/杏九 Loon 插件 taobao.lpx (2026-12-30 版) 经 KOP-XIAO 资源解析器转换
+# 补齐解析器丢弃的规则: 首页精简/我的淘宝精简脚本, 强制 gzip 请求头, AMDC 拒绝
+# 12 条 QUIC 逻辑组合规则未包含, 需配合 udp_drop_list 含 QUIC 使用
+# 生成日期: 2026-12-30, 静态快照, 上游更新后需重新生成
+
+# 分流规则 (rewrite 资源派生)
+host, atoken.m.taobao.com, DIRECT
+host, hudong.alicdn.com, DIRECT
+host, ossgw.alicdn.com, DIRECT
+host, adashbc.ut.taobao.com, REJECT
+host, adashx.m.taobao.com, REJECT
+host, adashxgc.ut.taobao.com, REJECT
+host, h-adashx.ut.taobao.com, REJECT
+host, mtl.alibaba-inc.com, REJECT
+host-SUFFIX, tanx.com, REJECT
+
+# 重写与脚本
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.(?:cnt|cainiao\.nbnetflow)\.reply\.taouser\.expose\.mreply/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cainiao\.pickup\.(?:identity\.popup\.getnextpopupforidentitycode|popup\.getnextpickuppopup|xiaoyuan\.queryorderawardpopup|xy\.resource\.home\.footer)/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cainiao\.pickup\.xy\.query\.user\.growth/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cnmd\.cnt\.netflow\.ads\.show/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cnmd\.pickup\.ads\.reply\.replyexpose\.batch/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.cnmd\.pickup\.ads\.show\.queryadvertisement/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.com\.cainiao\.pickup\.user\.queryusergrowthadvertise/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.auge\.delivery\.private\.popup\.control/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.detail\.assistant\.float\.get/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.homepage\.miniapp\.secondfloor\.getconfig/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.social\.pop\.get/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.pop\.fatigue\.record/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/ url reject-dict
+^https?://poplayer\.template\.alibaba\.com/ url reject-dict
+^https?://waimai-guide\.ele\.me/gw/mtop\.alsc\.upp\.tbet\.(?:send|floatrodassetquery)/ url reject-dict
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.relationrecommend\.newfacerecommend\.recommend/ url script-request-body https://rucu6.pages.dev/Scripts/taobao/main.js
+^https?://waimai-guide\.ele\.me/gw/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)/ url script-response-body https://rucu6.pages.dev/Scripts/taobao/main.js
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.guge\.guangguang\.redpoint/ url script-response-body https://rucu6.pages.dev/Scripts/taobao/badge.js
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.(?:trade\.(?:(?:query|update)\.bag|receipt\.rendersimplepaysuccess)|relationrecommend\.wirelessrecommend\.recommend/(?:1|2)\.0|taobao\.detail\.data\.get|taobao\.newbuy\.data\.(?:adjust|build)|trade\.order\.build|taobao\.bentley\.plugin\.account\.batch|taobao\.wireless\.amp\.imba\.sync\.rebase|taobao\.alimp\.bentley\.msg\.deliver|taobao\.shot\.resources\.load)/ url script-response-body https://rucu6.pages.dev/Scripts/taobao/main.js
+
+# 补充: 首页精简 (原插件带 Loon 参数被解析器丢弃, 脚本默认开关全开)
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.(?:taobao\.wireless\.home\.(?:newface\.(?:awesome|stream)\.(?:get|newget)|awesome\.(?:get|recommend|homepage\.recommend|update)|refresh)|relationrecommend\.newfacerecommend\.recommend)/ url script-response-body https://rucu6.pages.dev/Scripts/taobao/main.js
+# 补充: 我的淘宝精简
+^https?://(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.taobao\.(?:reborn\.mclaren(?:\.(?:async|stream|pageback\.stream))?|mclaren\.menue\.(?:get|general\.view)|volvo\.mytaobao)/ url script-response-body https://rucu6.pages.dev/Scripts/taobao/main.js
+# 补充: 强制 gzip 并失效字典压缩头 (原插件 request.header 改写)
+^https?://(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)/gw/ url request-header (\r\n)Accept-Encoding:[^\r\n]* request-header $1Accept-Encoding: gzip
+^https?://(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)/gw/ url request-header (\r\n)(?:available-dictionary|Available-Dictionary|x-zstd|X-Zstd):[^\r\n]* request-header $1X-Ignored-Encoding: none
+^https?://acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) url request-header (\r\n)Accept-Encoding:[^\r\n]* request-header $1Accept-Encoding: gzip
+^https?://acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?/gw/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) url request-header (\r\n)(?:available-dictionary|Available-Dictionary|x-zstd|X-Zstd):[^\r\n]* request-header $1X-Ignored-Encoding: none
+# 补充: AMDC 调度拒绝 (原 reject(404), QX 用 reject-dict 等效)
+^https?://(?:amdc\.(?:m|wapa)\.taobao\.com|\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?)/amdc/mobileDispatch\?.*appkey=21380790 url reject-dict
+
+hostname=waimai-guide.ele.me, acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, *.gds.alibabadns.com, poplayer.template.alibaba.com, amdc.m.taobao.com, amdc.wapa.taobao.com
